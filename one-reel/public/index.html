@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#000000">
 <meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="OneReel">
+<link rel="apple-touch-icon" href="/icon-180.jpg">
 <title>OneReel</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='1' x2='1' y2='0'><stop offset='0' stop-color='%2300d2ff'/><stop offset='.55' stop-color='%237a5cff'/><stop offset='1' stop-color='%23ff4fa3'/></linearGradient></defs><rect width='32' height='32' rx='9' fill='url(%23g)'/><text x='16' y='23' text-anchor='middle' font-size='19' font-weight='800' fill='white' font-family='system-ui'>1</text></svg>">
 <style>
@@ -25,7 +30,7 @@
   #app { position: relative; height: 100dvh; width: min(100vw, calc(100dvh * 9 / 16)); overflow: hidden; background: #000; user-select: none; -webkit-user-select: none; touch-action: none; }
 
   /* ---------- landing ---------- */
-  #landing { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 32px 28px; text-align: center; background: radial-gradient(120% 80% at 50% 0%, #1b1440 0%, #000 70%); transition: opacity .35s, visibility .35s; }
+  #landing { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; justify-content: safe center; overflow-y: auto; gap: 18px; padding: 32px 28px; text-align: center; background: radial-gradient(120% 80% at 50% 0%, #1b1440 0%, #000 70%); transition: opacity .35s, visibility .35s; }
   #landing.gone { opacity: 0; visibility: hidden; }
   .logo { width: 84px; height: 84px; border-radius: 24px; background: var(--grad); display: grid; place-items: center; font-size: 48px; font-weight: 800; box-shadow: 0 12px 40px rgba(122, 92, 255, .45); }
   .word { font-size: 34px; font-weight: 800; letter-spacing: -.02em; }
@@ -35,6 +40,12 @@
   .cta { margin-top: 10px; padding: 15px 30px; border-radius: 999px; background: var(--grad); font-weight: 700; font-size: 17px; box-shadow: 0 10px 30px rgba(255, 79, 163, .35); }
   .cta:active { transform: scale(.97); }
   .cta[disabled] { opacity: .5; }
+  #install { margin-top: 8px; width: 100%; max-width: 300px; padding: 14px 16px; border-radius: 16px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .12); text-align: left; font-size: 13.5px; }
+  #install > span { display: block; color: var(--dim); margin-bottom: 8px; }
+  #install ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+  #install small { color: var(--dim); }
+  #install svg { width: 15px; height: 15px; vertical-align: -2px; fill: none; stroke: #4da3ff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  #install-x { margin-top: 10px; font-size: 13px; color: var(--dim); text-decoration: underline; }
 
   /* ---------- the two-slot feed: today's reel, then the wall ---------- */
   #track { position: absolute; inset: 0; transition: transform .42s cubic-bezier(.22, .8, .2, 1); will-change: transform; }
@@ -96,6 +107,25 @@
   .tick svg { width: 36px; height: 36px; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
   #wall h1 { margin: 6px 0 0; font-size: 26px; letter-spacing: -.02em; }
   #nag { color: var(--dim); min-height: 2.8em; max-width: 28ch; }
+  #swipes { font-size: 12px; color: rgba(255, 255, 255, .45); min-height: 1.4em; }
+  #more { position: absolute; left: 0; right: 0; bottom: calc(var(--safe-b) + 28px); font-size: 12.5px; color: var(--dim); animation: bob 1.8s ease-in-out infinite; pointer-events: none; }
+
+  /* ---------- the breathing feed ---------- */
+  #breath { top: 200%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 28px; text-align: center; background: radial-gradient(120% 80% at 50% 45%, #0b2a3a 0%, #000 72%); }
+  .bar-top { position: absolute; top: calc(var(--safe-t) + 12px); left: 16px; right: 16px; display: flex; align-items: center; justify-content: space-between; }
+  .bar-top b { font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
+  #bbody { display: flex; flex-direction: column; align-items: center; margin-top: -60px; }
+  #bbody.flip { animation: cardin .45s cubic-bezier(.22, .8, .2, 1); }
+  @keyframes cardin { from { transform: translateY(70px); opacity: 0; } }
+  #orb { width: 210px; height: 210px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #8ff0ff 0%, #7a5cff 58%, #ff4fa3 100%); box-shadow: 0 0 70px rgba(122, 92, 255, .55); transform: scale(.55); transition: transform 4s ease-in-out; }
+  #orb-count { font-size: 64px; font-weight: 800; font-variant-numeric: tabular-nums; text-shadow: 0 2px 12px #0006; }
+  #step { margin-top: 28px; font-size: 32px; font-weight: 800; letter-spacing: -.02em; }
+  #step-sub { margin-top: 6px; color: var(--dim); max-width: 26ch; min-height: 2.8em; }
+  .bmeta { position: absolute; left: 14px; right: 14px; bottom: calc(var(--safe-b) + 26px); text-align: left; }
+  #bcap { color: #fff; }
+  #btally { margin-top: 6px; font-size: 12.5px; color: var(--dim); }
+  #bhint { position: absolute; left: 0; right: 0; top: calc(var(--safe-t) + 52px); font-size: 12px; color: var(--dim); }
+  #bcap.flip { animation: cardin .35s cubic-bezier(.22, .8, .2, 1); }
   .count-label { margin-top: 10px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
   #count { font-size: 44px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
   .ghost { margin-top: 14px; padding: 12px 22px; border-radius: 999px; border: 1.5px solid rgba(255, 255, 255, .35); font-weight: 600; }
@@ -110,6 +140,16 @@
     <div id="hello"></div>
     <div class="sub" id="sub">All the scrolling you love. Exactly one reel a day.</div>
     <button class="cta" id="start" disabled>Loading…</button>
+    <div id="install" hidden>
+      <b>📲 Put OneReel on your Home Screen</b>
+      <span>so it can disappoint you faster.</span>
+      <ol>
+        <li>Tap <b>Share</b> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8"/></svg> at the bottom of Safari<br><small>(newer iPhones: tap <b>•••</b> first)</small></li>
+        <li>Scroll down, tap <b>Add to Home Screen</b></li>
+        <li>Tap <b>Add</b>. Done. One app, one reel.</li>
+      </ol>
+      <button id="install-x">Got it</button>
+    </div>
   </section>
 
   <div id="track">
@@ -142,11 +182,29 @@
 
     <section class="slot" id="wall">
       <div class="tick"><div><svg viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></div></div>
-      <h1>You're all caught up</h1>
+      <h1 id="wall-title">You're all caught up</h1>
       <div id="nag">That was your reel for today. Yes, the whole feed.</div>
+      <div id="swipes"></div>
       <div class="count-label">Next reel in</div>
       <div id="count">--:--:--</div>
       <button class="ghost" id="again">Rewatch today's reel</button>
+      <div id="more"></div>
+    </section>
+
+    <!-- Past the wall: an endless feed... of breaths. -->
+    <section class="slot" id="breath">
+      <div class="bar-top"><b>Reels</b><span class="pill">Breathing · unlimited</span></div>
+      <div id="bbody">
+        <div id="orb"><span id="orb-count"></span></div>
+        <div id="step">Breathe in</div>
+        <div id="step-sub"></div>
+      </div>
+      <div class="bmeta">
+        <div class="who"><div class="ava">🫁</div><span>your.lungs</span></div>
+        <div id="bcap"></div>
+        <div id="btally"></div>
+      </div>
+      <div id="bhint">One breath, then back to the countdown · swipe down to leave</div>
     </section>
   </div>
 
@@ -161,18 +219,73 @@
     set(k, v) { try { localStorage.setItem('onereel.' + k, JSON.stringify(v)); } catch {} },
   };
 
-  const NAGS = [
+  // The wall. Every line here exists to lower dopamine, lovingly.
+  // Shuffle-bag: goes through every line in a list before any of them repeats.
+  const bags = new Map();
+  const pick = (list, not) => {
+    let bag = bags.get(list);
+    if (!bag || !bag.length) {
+      bag = list.slice().sort(() => Math.random() - 0.5);
+      if (list.length > 1 && bag[bag.length - 1] === not) bag.unshift(bag.pop());
+      bags.set(list, bag);
+    }
+    return bag.pop();
+  };
+  const HEADLINES = [
+    "You're all caught up",
+    "That's the whole internet for today",
+    'End of the feed. Genuinely.',
+    "That's it. That's the reel.",
+    'Feed: finished. Dopamine: rationed.',
+  ];
+  const ARRIVALS = [
     'That was your reel for today. Yes, the whole feed.',
+    'Congratulations, you have finished social media.',
+    'One reel, fully consumed. Your brain is now at factory settings.',
+    'That was it. Savour it like the last Tim Tam.',
+    'You watched the whole feed. Not many people can say that.',
+  ];
+  const NAGS = [
     'Nope. Still just the one.',
     'Swiping harder does not help.',
     'The algorithm has gone home for the day.',
-    'Have you considered going outside?',
+    "Have you considered going outside? It's in 4K.",
     'There is a whole world out there. It has real animals in it.',
-    'Seriously. Tomorrow.',
-    'Your thumb needs the rest.',
+    'Your dopamine called. It said thanks for the break.',
+    'This is a one-reel household.',
+    'Swipe detected. Request denied. Love you though.',
+    'Your thumb has applied for annual leave.',
+    'Breaking: local woman discovers the feed has an end.',
+    "We checked out the back. There aren't any more reels.",
+    "You could've made a cup of tea in the time you've spent swiping.",
+    'Somewhere a raccoon is doing absolutely nothing. Be the raccoon.',
+    'Your screen time report is going to be so proud of you.',
+    "Tomorrow's reel is being hand-picked as we speak. It's probably a dog.",
+    'Look up. Is there a person nearby? Say hi to them.',
+    'You have unlocked: nothing. Same as last time.',
+    'Plot twist: the next reel is your actual life.',
+    'Even the algorithm needs a nap.',
+    "The reels are asleep. Don't wake them.",
+    'Happy birthday, by the way. Still one reel though. 🎂',
+    'NAME, put the phone down and drink some water.',
+    'Rewatching is allowed. Swiping is futile.',
+    'Your dopamine receptors are writing you a thank-you card.',
+    'Fun fact: this screen has no bottom. Except this one. This is the bottom.',
+    'The countdown is not faster when you swipe. We tested it.',
+    'If you need something to scroll, try a paper towel roll.',
+    'This message will self-destruct in 24 hours. So will the countdown.',
   ];
+  // Said once, when the refused-swipe count for the day hits these numbers.
+  const MILESTONES = {
+    5: 'Five swipes. Fine, you win. You may scroll. Through breaths.',
+    10: 'Ten swipes. This is now technically a sport.',
+    20: "Twenty swipes. You've now swiped more times than there are reels. By nineteen.",
+    35: 'Thirty-five. We are telling everyone at your birthday party.',
+    50: 'Fifty. Honestly? Respect. Still no.',
+    100: 'One hundred swipes. Your thumb has achieved enlightenment. The feed has not changed.',
+  };
 
-  let today = null, alt = 0, player = null, onWall = false, deadline = 0, nag = 0, started = false;
+  let today = null, alt = 0, player = null, onWall = false, deadline = 0, lastNag = '', started = false;
 
   // ---------- data ----------
   async function load() {
@@ -189,7 +302,28 @@
       s.day = today.day;
       store.set('streak', s);
     }
-    $('streak').textContent = s.run > 1 ? '🔥 ' + s.run + ' day streak' : 'Day one. Pace yourself.';
+    $('streak').textContent = streakLine(s.run);
+  }
+  // Same line all day (picked by the day number), so it doesn't change on every reload.
+  function streakLine(n) {
+    const special = {
+      1: 'Day one. Pace yourself.',
+      2: '🔥 2 day streak. Two whole reels. Calm down.',
+      3: '🔥 3 days. Scientists are watching.',
+      7: '🔥 7 days. A full week of restraint. Frame it.',
+      14: '🔥 14 days. Your thumb has never been this well rested.',
+      30: '🔥 30 days. One month, thirty reels. Monks are taking notes.',
+      100: '🔥 100 days. Legend. Still one reel.',
+    };
+    if (special[n]) return special[n];
+    const lines = [
+      `🔥 ${n} day streak. That's ${n} reels total. Wild.`,
+      `🔥 ${n} days of one reel. Your attention span sends its regards.`,
+      `🔥 ${n} day streak. Influencers hate this one simple trick.`,
+      `🔥 ${n} days. Your screen time report is blushing.`,
+      `🔥 ${n} day streak. Still not addicted. Allegedly.`,
+    ];
+    return lines[today.day % lines.length];
   }
 
   // ---------- toast ----------
@@ -266,35 +400,177 @@
   }
 
   // ---------- like ----------
-  function setLike(on) {
+  const LIKED = [
+    'Liked. The algorithm has noted this and will do nothing about it.',
+    'One like. Going viral in a household of one.',
+    'Like registered. No extra reels were unlocked.',
+    'Heart received. Dopamine dispensed: one (1) unit.',
+    "Liked! Tomorrow's reel is still a surprise. It's probably a dog.",
+    'Your like has been sent to the creator, who will never know you exist.',
+  ];
+  const UNLIKED = [
+    'Unliked. Bold move.',
+    'Taking the heart back? The reel will survive.',
+    'Unliked. The reel is pretending not to care.',
+  ];
+  let lastLike = '';
+  function setLike(on, quiet) {
     $('like').classList.toggle('on', on);
     $('likes').textContent = on ? '1' : 'Like';
     store.set('like', on ? today.day : 0);
+    if (!quiet) toast(lastLike = pick(on ? LIKED : UNLIKED, lastLike));
   }
   function burst(x, y) {
     const b = $('burst');
     b.style.left = x + 'px'; b.style.top = y + 'px';
     b.classList.remove('go'); void b.offsetWidth; b.classList.add('go');
-    setLike(true);
+    setLike(true, $('like').classList.contains('on'));
   }
 
   // ---------- feed movement ----------
-  function go(toWall) {
-    onWall = toWall;
-    $('track').style.transform = toWall ? 'translateY(-100%)' : '';
+  // Three stops: 0 = today's reel, 1 = the wall, 2 = the breathing feed.
+  let pos = 0;
+  function go(to) {
+    if (to === true) to = 1; else if (to === false) to = 0;
+    if (to === 1 && pos === 0) {
+      $('wall-title').textContent = pick(HEADLINES, $('wall-title').textContent);
+      $('nag').textContent = lastNag = pick(ARRIVALS, lastNag);
+      moreHint();
+    }
+    const from = pos;
+    pos = to;
+    if (pos === 1) showSwipes();
+    onWall = pos > 0;
+    $('track').style.transform = pos ? 'translateY(' + (-100 * pos) + '%)' : '';
     $('hint').classList.remove('show');
-    if (player && player.pauseVideo) { toWall ? player.pauseVideo() : player.playVideo(); }
-    if (!toWall) $('big').classList.remove('show');
+    if (player && player.pauseVideo) { onWall ? player.pauseVideo() : player.playVideo(); }
+    if (!onWall) $('big').classList.remove('show');
+    if (pos === 2 && from !== 2) startBreath();
+    if (pos !== 2) stopBreath();
   }
-  function refuse() {
-    nag = (nag + 1) % NAGS.length;
-    $('nag').textContent = NAGS[nag];
+
+  // Every swipe past today's reel counts, per day. The breathing feed unlocks at UNLOCK.
+  const UNLOCK = 5;
+  function bump() {
+    const tally = store.get('swipes', { day: 0, n: 0 });
+    if (tally.day !== today.day) { tally.day = today.day; tally.n = 0; }
+    tally.n += 1;
+    store.set('swipes', tally);
+    return tally.n;
+  }
+  function swipesToday() { const t = store.get('swipes', { day: 0, n: 0 }); return t.day === today.day ? t.n : 0; }
+  function showSwipes() { const n = swipesToday(); $('swipes').textContent = n ? 'Swipes today: ' + n : ''; }
+  // Each milestone line is said once, the first time the count lands on it.
+  let saidMilestone = 0;
+  function milestone(n) {
+    if (!MILESTONES[n] || saidMilestone === n) return '';
+    saidMilestone = n;
+    return MILESTONES[n];
+  }
+  const unlocked = () => swipesToday() >= UNLOCK;
+  function moreHint() {
+    const left = UNLOCK - swipesToday();
+    $('more').textContent = left <= 0 ? 'Need more scrolling? The breathing feed is open. ⌃'
+      : left <= 2 ? (left === 1 ? 'One more swipe and something unlocks… ⌃' : 'Two more swipes and something unlocks… ⌃')
+      : '';
+  }
+  // Swipe up on the wall: refused (with a shake) until the fifth try, then into the breathing feed.
+  function wallUp() {
+    const n = bump();
+    if (n >= UNLOCK) { go(2); moreHint(); return; }
+    lastNag = milestone(n) || pick(NAGS, lastNag);
+    $('nag').textContent = lastNag.replace('NAME', today.name || 'Mate');
+    showSwipes();
+    moreHint();
     const w = $('wall');
     w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake');
     if (navigator.vibrate) navigator.vibrate(30);
+    go(1);
   }
-  function next() { if (!started) return; onWall ? refuse() : go(true); }
-  function prev() { if (started && onWall) go(false); }
+
+  // ---------- the breathing feed ----------
+  const STEPS = [
+    { name: 'Breathe in', secs: 4, scale: 1, subs: ['Smell the imaginary coffee.', 'Fill up like it is free Wi-Fi.', 'Slowly. Like you are sniffing a candle at Kmart.', 'In through the nose. Like a dog at the beach.'] },
+    { name: 'Hold', secs: 4, scale: 1, subs: ['Hold it. Like your thumb should be.', 'Hold. This is the buffering bit.', "Hold. Don't worry, nothing is loading.", 'Hold. Very still. Like a cat about to knock something off a table.'] },
+    { name: 'Breathe out', secs: 6, scale: .55, subs: ['Out slowly. Let the algorithm leave your body.', 'Breathe out like you just closed 14 tabs.', 'Out. Long and slow, like a dial-up modem.', 'Out. Release the urge to check notifications.'] },
+  ];
+  const TOO_FAST = [
+    "Slow down. Lungs don't buffer.",
+    'That was not four seconds. We counted.',
+    'Speed-breathing is just panting. Try again.',
+    'Skipping breaths is not a feature.',
+  ];
+  const DONE = [
+    'One breath. Fully scrolled. Back to the countdown.',
+    "That's your scroll for today. Lungs: refreshed.",
+    'Breath complete. Dopamine: unbothered.',
+    'Nailed it. Your lungs would like to leave a review.',
+  ];
+  // Wall caption after a breath, so the countdown screen acknowledges it.
+  const AFTER = [
+    'Breath complete. Scroll quota: used.',
+    'You scrolled through a breath. Personal growth.',
+    "Feeling calmer? Weird, isn't it.",
+    'That was the most productive scroll of your day.',
+  ];
+  // Each visit is ONE breath (in, hold, out). It runs by itself, then goes back to the countdown.
+  let step = -1, stepEnds = 0, stepTimer = 0, homeTimer = 0;
+  function stopBreath() { clearInterval(stepTimer); clearTimeout(homeTimer); }
+  function startBreath() {
+    stopBreath();
+    step = -1;
+    // Start every breath from an empty orb, even if she left halfway through the last one.
+    const orb = $('orb');
+    orb.style.transitionDuration = '0s';
+    orb.style.transform = 'scale(.55)';
+    void orb.offsetWidth;
+    const n = swipesToday();
+    lastNag = milestone(n) || pick(NAGS, lastNag);
+    $('bcap').textContent = lastNag.replace('NAME', today.name || 'Mate');
+    $('btally').textContent = 'Swipes today: ' + n;
+    nextStep();
+    stepTimer = setInterval(() => {
+      const left = Math.ceil((stepEnds - Date.now()) / 1000);
+      if (left > 0) $('orb-count').textContent = left; else nextStep();
+    }, 200);
+  }
+  function nextStep() {
+    step += 1;
+    const body = $('bbody');
+    body.classList.remove('flip'); void body.offsetWidth; body.classList.add('flip');
+    if (step >= STEPS.length) {
+      clearInterval(stepTimer);
+      $('orb-count').textContent = '✓';
+      $('step').textContent = 'Done';
+      $('step-sub').textContent = pick(DONE, $('step-sub').textContent);
+      homeTimer = setTimeout(() => {
+        if (pos !== 2) return;
+        $('nag').textContent = lastNag = pick(AFTER, lastNag);
+        go(1);
+      }, 2600);
+      return;
+    }
+    const s = STEPS[step];
+    $('step').textContent = s.name;
+    $('step-sub').textContent = pick(s.subs, $('step-sub').textContent);
+    const orb = $('orb');
+    orb.style.transitionDuration = s.secs + 's';
+    orb.style.transform = 'scale(' + s.scale + ')';
+    stepEnds = Date.now() + s.secs * 1000;
+    $('orb-count').textContent = s.secs;
+  }
+  // Swiping up mid-breath doesn't skip anything. It just counts, and gets heckled.
+  function breathSwipe() {
+    const n = bump();
+    lastNag = milestone(n) || pick(TOO_FAST, lastNag);
+    $('bcap').textContent = lastNag.replace('NAME', today.name || 'Mate');
+    $('btally').textContent = 'Swipes today: ' + n;
+    const m = $('bcap');
+    m.classList.remove('flip'); void m.offsetWidth; m.classList.add('flip');
+  }
+
+  function next() { if (!started) return; pos === 0 ? go(1) : pos === 1 ? wallUp() : breathSwipe(); }
+  function prev() { if (started && pos > 0) go(pos - 1); }
 
   // Swipes, taps and double taps on the reel; swipes on the wall.
   let sy = null, sx = 0, st = 0, moved = false, lastTap = 0, tapTimer;
@@ -310,9 +586,9 @@
     if (!moved) return;
     track.classList.add('dragging');
     const h = app.clientHeight;
-    // Rubber band when pulling the wrong way or past the wall.
-    const base = onWall ? -h : 0;
-    const allowed = onWall ? dy > 0 : dy < 0;
+    // Rubber band when pulling up at the top, or up on the breathing feed (the next breath slides in instead).
+    const base = -h * pos;
+    const allowed = pos === 0 ? dy < 0 : pos === 1 ? dy > 0 || unlocked() : dy > 0;
     track.style.transform = 'translateY(' + (base + (allowed ? dy : dy * 0.25)) + 'px)';
   });
   const end = (e) => {
@@ -322,9 +598,9 @@
     const y0 = sy; sy = null;
     track.classList.remove('dragging');
     if (moved) {
-      if (far && dy < 0) { onWall ? (go(true), refuse()) : go(true); }
-      else if (far && dy > 0 && onWall) go(false);
-      else go(onWall);
+      if (far && dy < 0) { pos === 0 ? go(1) : pos === 1 ? wallUp() : (go(2), breathSwipe()); }
+      else if (far && dy > 0 && pos > 0) go(pos - 1);
+      else go(pos);
       return;
     }
     if (onWall || e.target.id !== 'touch') return;
@@ -333,7 +609,7 @@
     else { lastTap = now; tapTimer = setTimeout(togglePlay, 285); }
   };
   app.addEventListener('pointerup', end);
-  app.addEventListener('pointercancel', () => { sy = null; track.classList.remove('dragging'); go(onWall); });
+  app.addEventListener('pointercancel', () => { sy = null; track.classList.remove('dragging'); go(pos); });
 
   let wheelLock = 0;
   window.addEventListener('wheel', (e) => {
@@ -350,7 +626,14 @@
 
   // ---------- buttons ----------
   $('like').onclick = () => setLike(!$('like').classList.contains('on'));
-  $('comment').onclick = () => toast('Comments are off. Ring an actual friend.');
+  const COMMENTS = [
+    'Comments are off. Ring an actual friend.',
+    "Comments are closed. Say it to someone's face, like the old days.",
+    'Zero comments. Zero arguments with strangers. You are welcome.',
+    'Want to comment? Write it on a postcard.',
+  ];
+  let lastComment = '';
+  $('comment').onclick = () => toast(lastComment = pick(COMMENTS, lastComment));
   $('mute').onclick = toggleMute;
   $('sound').onclick = unmute;
   $('again').onclick = () => go(false);
@@ -376,6 +659,8 @@
   }, 500);
   // Left open overnight: pick up the new day when she comes back to the tab.
   document.addEventListener('visibilitychange', () => {
+    // Phones pause timers in the background; a half-done breath would fast-forward on return. Just end it.
+    if (document.hidden && pos === 2) go(1);
     if (!document.hidden && today && Date.now() > deadline + 1000 && deadline) location.reload();
   });
 
@@ -388,9 +673,15 @@
     catch { toast('The video player could not load. Check the connection and reload.'); }
   };
 
+  // iPhone/iPad in the browser (not already opened from the Home Screen): show how to add it.
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const installed = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  if ((ios && !installed && !store.get('installTipDone', false)) || new URLSearchParams(location.search).has('install')) $('install').hidden = false;
+  $('install-x').onclick = () => { $('install').hidden = true; store.set('installTipDone', true); };
+
   load().then(() => {
     if (today.name) $('hello').textContent = 'Made for ' + today.name + ' 🎂';
-    if (store.get('like', 0) === today.day) setLike(true);
+    if (store.get('like', 0) === today.day) setLike(true, true);
     streak();
     $('start').textContent = "Watch today's reel";
     $('start').disabled = false;

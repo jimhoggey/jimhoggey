@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>OneReel review</title>
+<style>
+  :root { --grad: linear-gradient(45deg, #00d2ff 0%, #7a5cff 55%, #ff4fa3 100%); --dim: rgba(255,255,255,.6); --line: rgba(255,255,255,.12); --keep: #2ecc71; --cut: #ff4f6d; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0b0b0f; color: #fff; font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+  .wrap { display: grid; grid-template-columns: minmax(280px, 420px) 1fr; height: 100%; }
+  @media (max-width: 760px) { .wrap { grid-template-columns: 1fr; height: auto; } aside { max-height: 50vh; } }
+
+  main { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; }
+  .phone { width: min(100%, calc((100vh - 230px) * 9 / 16), 380px); aspect-ratio: 9 / 16; border-radius: 22px; overflow: hidden; background: #000; box-shadow: 0 0 0 1px var(--line); position: relative; }
+  .phone iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .phone.keep { box-shadow: 0 0 0 3px var(--keep); } .phone.cut { box-shadow: 0 0 0 3px var(--cut); }
+  .meta { text-align: center; max-width: 380px; }
+  .meta b { display: block; font-size: 15px; }
+  .meta span { color: var(--dim); font-size: 13px; }
+  .actions { display: flex; gap: 10px; }
+  .actions button { padding: 12px 20px; border-radius: 999px; font-weight: 700; background: #22222a; }
+  #keep { background: var(--keep); color: #062b14; } #cut { background: var(--cut); }
+  .keys { color: var(--dim); font-size: 12px; }
+  kbd { background: #22222a; border-radius: 4px; padding: 1px 5px; font: 12px ui-monospace, monospace; }
+
+  aside { border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+  header { padding: 16px; border-bottom: 1px solid var(--line); display: grid; gap: 10px; }
+  header h1 { margin: 0; font-size: 18px; } header h1 span { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .bar { height: 6px; border-radius: 3px; background: #22222a; overflow: hidden; } .bar i { display: block; height: 100%; background: var(--grad); width: 0; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  select { background: #22222a; color: #fff; border: 0; border-radius: 8px; padding: 6px 8px; font: inherit; }
+  #apply { background: var(--cut); padding: 7px 12px; border-radius: 8px; font-weight: 700; }
+  #apply[disabled] { opacity: .35; cursor: default; }
+  ol { list-style: none; margin: 0; padding: 0; overflow: auto; flex: 1; }
+  li { display: grid; grid-template-columns: 38px 1fr auto; gap: 8px; align-items: center; padding: 8px 16px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  li:hover { background: #15151c; } li.on { background: #1d1a2e; }
+  li .n { color: var(--dim); font-variant-numeric: tabular-nums; }
+  li .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  li .d { color: var(--dim); font-size: 12px; }
+  li.past { opacity: .45; }
+  .tag { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
+  .tag.keep { background: var(--keep); color: #062b14; } .tag.cut { background: var(--cut); }
+  #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #262630; padding: 10px 16px; border-radius: 10px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside>
+    <header>
+      <h1>One<span>Reel</span> review</h1>
+      <div class="row"><span id="stats"></span></div>
+      <div class="bar"><i id="bar"></i></div>
+      <div class="row">
+        <select id="filter">
+          <option value="todo">Not reviewed yet</option>
+          <option value="upcoming">All upcoming</option>
+          <option value="cut">Marked cut</option>
+          <option value="all">Everything</option>
+        </select>
+        <button id="apply" disabled>Remove cut clips</button>
+      </div>
+    </header>
+    <ol id="list"></ol>
+  </aside>
+  <main>
+    <div class="phone" id="phone"></div>
+    <div class="meta"><b id="title"></b><span id="when"></span></div>
+    <div class="actions">
+      <button id="prev">← Back</button>
+      <button id="cut">Cut</button>
+      <button id="keep">Keep</button>
+      <button id="next">Skip →</button>
+    </div>
+    <div class="keys"><kbd>K</kbd> keep · <kbd>C</kbd> cut · <kbd>←</kbd><kbd>→</kbd> move · <kbd>U</kbd> undo verdict</div>
+  </main>
+</div>
+<div id="toast"></div>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  let items = [], today = 0, cur = -1;
+
+  const toast = (m) => { $('toast').textContent = m; $('toast').classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => $('toast').classList.remove('show'), 2200); };
+  const visible = () => {
+    const f = $('filter').value;
+    return items.filter((x) => f === 'all' || (f === 'cut' ? x.verdict === 'cut' : !x.past && (f === 'upcoming' || !x.verdict)));
+  };
+
+  function render() {
+    const up = items.filter((x) => !x.past);
+    const done = up.filter((x) => x.verdict).length;
+    const cuts = up.filter((x) => x.verdict === 'cut').length;
+    $('stats').textContent = `${done} of ${up.length} upcoming reviewed · ${cuts} cut`;
+    $('bar').style.width = (up.length ? 100 * done / up.length : 0) + '%';
+    $('apply').disabled = !cuts;
+    $('apply').textContent = cuts ? `Remove ${cuts} cut clip${cuts > 1 ? 's' : ''}` : 'Remove cut clips';
+    $('list').innerHTML = '';
+    for (const x of visible()) {
+      const li = document.createElement('li');
+      li.className = (x.past ? 'past ' : '') + (items.indexOf(x) === cur ? 'on' : '');
+      li.innerHTML = `<span class="n">#${x.position}</span><span><div class="t"></div><div class="d"></div></span>${x.verdict ? `<span class="tag ${x.verdict}">${x.verdict}</span>` : '<span></span>'}`;
+      li.querySelector('.t').textContent = x.note.replace(/^(animals|fails):\s*/, '') || x.id;
+      li.querySelector('.d').textContent = x.position - 1 === today ? 'today' : x.playsOn;
+      li.onclick = () => show(items.indexOf(x));
+      $('list').appendChild(li);
+    }
+  }
+
+  function show(i) {
+    if (i < 0 || i >= items.length) return;
+    cur = i;
+    const x = items[i];
+    $('phone').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(x.id)}?autoplay=1&loop=1&playlist=${encodeURIComponent(x.id)}&playsinline=1&rel=0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+    $('phone').className = 'phone ' + (x.verdict || '');
+    $('title').textContent = x.note.replace(/^(animals|fails):\s*/, '') || x.id;
+    $('when').textContent = `#${x.position} · ` + (i === today ? 'today' : x.playsOn) + ` · youtube.com/shorts/${x.id}`;
+    render();
+    const on = document.querySelector('li.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+  }
+
+  function step(d) {
+    const v = visible(); if (!v.length) return;
+    const pos = v.indexOf(items[cur]);
+    const nextItem = pos === -1 ? v.find((x) => items.indexOf(x) > cur) || v[0] : v[Math.min(v.length - 1, Math.max(0, pos + d))];
+    show(items.indexOf(nextItem));
+  }
+
+  async function judge(verdict) {
+    const x = items[cur]; if (!x) return;
+    const wasTodo = $('filter').value === 'todo';
+    const following = wasTodo ? visible().find((y) => items.indexOf(y) > cur) : null;
+    x.verdict = verdict;
+    await fetch('/api/review', { method: 'POST', body: JSON.stringify({ id: x.id, verdict }) });
+    if (x.past && verdict === 'cut') toast("That one has already played (or is today's), so it stays in the list. Removing it would shift every later day.");
+    if (!verdict) return show(cur);
+    if (wasTodo) following ? show(items.indexOf(following)) : (render(), toast('All reviewed. 🎉'));
+    else step(1);
+  }
+
+  $('keep').onclick = () => judge('keep');
+  $('cut').onclick = () => judge('cut');
+  $('next').onclick = () => step(1);
+  $('prev').onclick = () => step(-1);
+  $('filter').onchange = render;
+  $('apply').onclick = async () => {
+    const n = items.filter((x) => !x.past && x.verdict === 'cut').length;
+    if (!confirm(`Remove ${n} cut clip(s) from data/reels.mjs? The clips after them move up a day.`)) return;
+    const r = await (await fetch('/api/review/apply', { method: 'POST' })).json();
+    toast(`Removed ${r.removed}. Restart node dev.mjs to see it in the app, then commit and push to go live.`);
+    await load(false);
+  };
+  addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'SELECT') return;
+    const k = e.key.toLowerCase();
+    if (k === 'k') judge('keep'); else if (k === 'c') judge('cut'); else if (k === 'u') judge(null);
+    else if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1);
+  });
+
+  async function load(jump = true) {
+    const r = await (await fetch('/api/review')).json();
+    items = r.items; today = r.today;
+    if (jump) { const first = items.findIndex((x) => !x.past && !x.verdict); show(first === -1 ? today : first); }
+    else show(Math.min(cur, items.length - 1));
+  }
+  load();
+})();
+</script>
+</body>
+</html>

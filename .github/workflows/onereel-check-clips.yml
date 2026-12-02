@@ -1,0 +1,53 @@
+name: OneReel clip check
+
+# Every night, check that every upcoming OneReel clip still plays (not deleted,
+# private or with embedding switched off). Dead upcoming clips are removed from
+# one-reel/data/reels.mjs and the change is committed, which redeploys the site.
+"on":
+  schedule:
+    - cron: "0 14 * * *" # 1am Sydney summer time, before the new day's reel
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: onereel-check-clips
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: one-reel
+    # Must match the site's Netlify settings, or "today" is worked out wrong and the
+    # wrong clips get removed. If REEL_START is ever set in Netlify, set the same value
+    # as a repository variable (Settings > Secrets and variables > Actions > Variables).
+    env:
+      REEL_TZ: ${{ vars.REEL_TZ || 'Australia/Sydney' }}
+      REEL_START: ${{ vars.REEL_START || '2026-11-10' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check clips
+        run: node check-clips.mjs --markdown >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Remove dead upcoming clips
+        run: node check-clips.mjs --fix
+
+      - name: Commit if anything was removed
+        run: |
+          if git diff --quiet -- data/reels.mjs; then
+            echo "Nothing to remove."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/reels.mjs
+          git commit -m "OneReel: remove clips that no longer play"
+          git push

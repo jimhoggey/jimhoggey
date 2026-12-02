@@ -35,3 +35,21 @@ node dev.mjs   # http://localhost:8888
 Edit `data/reels.mjs`. Each line is the id from a `youtube.com/shorts/<id>` link.
 Add new ones at the end so earlier days keep their reel. If a clip is deleted or
 has embedding switched off, the player quietly swaps in a stand-in for that day.
+
+### Reviewing clips (is it actually funny?)
+
+Run `node dev.mjs` and open `http://localhost:8888/review`. It plays each
+upcoming clip with the date it will show. Press **K** to keep, **C** to cut, and
+the arrow keys to move. Verdicts are saved in `data/review.json`.
+**Remove cut clips** takes them out of the list, then you commit and push. The
+review page only runs locally and is never deployed.
+
+### Dead clips
+
+`node check-clips.mjs` lists clips that are deleted, private or have embedding
+switched off. `--fix` removes the upcoming ones. The `OneReel clip check`
+GitHub workflow runs this every night and commits any removals. If you change
+`REEL_START` or `REEL_TZ` in Netlify, set the same values as GitHub repository
+variables so the job knows which day is today. GitHub only runs
+scheduled workflows from the default branch, so it starts once this is merged
+into `main`.
