@@ -119,7 +119,6 @@ export default [
   'ZsPBzxuqDm4', // animals: Guilty Dog Knows EXACTLY What She Did
   'te0j1nGu8Vo', // fails: They got humbled real quick!
   'H_at-Hu-iJs', // animals: Goose Chases Kids At Park
-  'DZwVzhxyOto', // fails: Funny moments of slipping and falling in winter
   '3e7GJU9m8KY', // animals: Cats Being Absolutely HILARIOUS
   'QlNNhJTGeMc', // fails: Ranking the BEST Trampoline Fails!
   'W0n6jIoX548', // animals: Funny Dogs Being Hilarious
