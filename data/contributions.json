@@ -1,15 +1,15 @@
 {
  "user": "jimhoggey",
- "generated_at": "2026-12-24T13:58:51Z",
+ "generated_at": "2026-12-25T13:56:07Z",
  "start": "2025-12-21",
- "end": "2026-12-24",
- "total": 2001,
+ "end": "2026-12-25",
+ "total": 2003,
  "best_day": 134,
- "active_days": 174,
+ "active_days": 175,
  "weeks": 53,
  "streaks": {
-  "current": 148,
-  "longest": 148
+  "current": 149,
+  "longest": 149
  },
  "days": [
   {
@@ -2590,9 +2590,16 @@
   },
   {
    "date": "2026-12-24",
-   "count": 5,
+   "count": 6,
    "level": 1,
    "row": 4,
+   "col": 52
+  },
+  {
+   "date": "2026-12-25",
+   "count": 1,
+   "level": 1,
+   "row": 5,
    "col": 52
   }
  ]
