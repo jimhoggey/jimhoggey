@@ -91,7 +91,6 @@ export default [
   'q_2lLod0kKE', // animals: When Pets Go Wild
   'OkhJ1qKpL_I', // animals: Puppies vs Kittens: The Ultimate Dance Off
   'xXaHjPYhh0o', // fails: The most AWKWARD water slide fails
-  'ry_F9oK2EMc', // animals: Dog's Guilt vs Toddler's Denial: Who's Really to Blame?!
   'QvYnzX4xSwQ', // fails: American Football Epic Fails
   'Ky6HR6ySlx0', // animals: Funny Raccoon Has Dance Party In Dumpster!
   'MOyvlwI37a4', // fails: Ranking Best Trampoline Fails
