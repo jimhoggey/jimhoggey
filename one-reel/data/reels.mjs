@@ -149,7 +149,6 @@ export default [
   '4UoGyoql_cA', // animals: 'Dying laughing': Dog hilariously gets zoomies in back of moving car
   '0sI-IAGaaj8', // fails: Dance Fails that are HILARIOUS
   'T0ITJt_6CPA', // animals: Ranking The Funniest Animal Moment Caught on Camera
-  'Kx3YMkC8WUE', // fails: Expectation vs reality
   'jUxxSWA8pt4', // animals: My Talking Husky is So Dramatic!
   'K3CxdQzBhJM', // animals: Dachshund Drama Queen: When a Weiner Dog has Zoomies!
   '0fxQxEviLzY', // fails: Ultimate Football Fails: Try Not to Laugh!
